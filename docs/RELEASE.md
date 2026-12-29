@@ -2,7 +2,7 @@
 
 The steps are the same for every app of the family (MatPhotoMobile, MatFamilyMobile, MatDoMobile …); the commands run in `ios/`.
 
-**On TestFlight since 2026-12-29** (0.1.0, build 20261229.1741; App Store Connect 6853760319, group "Intern"). The identifiers, the app group and the app of the steps 2 and 3
+**On TestFlight since 2026-12-29** (0.1.0, builds 20261229.1741 and, with the sign-in at MatCloud, 20261229.2013; App Store Connect 6853760319, group "Intern"). The identifiers, the app group and the app of the steps 2 and 3
 exist; every upload only on the owner's word.
 
 ## Once: the account (the person, nobody else)
