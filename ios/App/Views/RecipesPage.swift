@@ -35,8 +35,7 @@ struct RecipesPage: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(.systemGroupedBackground))
         .navigationTitle(Text("Recipes"))
-        .navigationBarTitleDisplayMode(.inline)
-        .solidBar()
+        .areaBar(isInline: true)
         .toolbar {
             if store.canEdit {
                 ToolbarItem(placement: .primaryAction) {

@@ -44,6 +44,8 @@ Everything goes over `/api/apps/v1` of MatFamily (there: `docs/APP-API.md`), wit
 - **Only lists work without a network** (check off, write down). Everything else says that the server cannot be reached.
 - **Reminders** concern the person: events with them or for everybody, tasks of theirs or of nobody. iOS takes 64 per app, so the nearest ones are planned, again with every start and change.
 - **iPad**: `@WideLayout` of MatKit decides between sidebar and tabs. A page that is left empties its path on the way out: `MainView` takes a path only from the page that is shown.
+- **The bar of an area** is `areaBar()`: a large title on the iPhone, always a small one beside the sidebar. There the bar keeps the height of the area before; a large title next to small
+  ones covered the beginning of the calendar. `IPadScreenshotTests` checks that every area begins below its bar. Everything pushed and every sheet has `solidBar()`.
 
 ## The widgets
 

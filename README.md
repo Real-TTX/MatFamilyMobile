@@ -28,6 +28,12 @@ The calendar, lists and photos of your family on iOS 17 and later, in German and
 | **Widgets** | today and the shopping list, checked off right there |
 | **iPad** | a sidebar instead of the tabs; a narrow window looks like the iPhone |
 
+| Today | Calendar | Recipe | Board |
+|---|---|---|---|
+| ![Today](docs/images/iphone-today.png) | ![Calendar](docs/images/iphone-calendar.png) | ![Recipe](docs/images/iphone-recipe.png) | ![Board](docs/images/iphone-board.png) |
+
+![The calendar on the iPad](docs/images/ipad-calendar.png)
+
 The sign-in happens in the browser, the app never sees the password. Reminders come from the iPhone itself; there are no push messages in this version.
 
 ## Building

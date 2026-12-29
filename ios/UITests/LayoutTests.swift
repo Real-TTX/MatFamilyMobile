@@ -185,7 +185,6 @@ final class LayoutTests: XCTestCase {
         item(app, "add").tap()
         XCTAssertTrue(item(app, "ingredients").waitForExistence(timeout: 5))
         look(app, "46-new-recipe")
-        toTop(app)
         cancel(app)
         item(app, "recipe").tap()
         XCTAssertTrue(item(app, "recipeName").waitForExistence(timeout: 10))

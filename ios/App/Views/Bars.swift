@@ -9,16 +9,23 @@ extension View {
             .toolbarBackground(.visible, for: .navigationBar)
     }
 
-    /// The same for a page with a large title. A ground that is always there would cover that title, on the iPhone and on the iPad: iOS's own edge there, a hard one –
-    /// what scrolls ends at the bar. `isInline`: this page has a small title after all; it stays so as long as the page is there.
-    @ViewBuilder
-    func pageBar(_ ground: Color = Color(.systemGroupedBackground), isInline: Bool = false) -> some View {
-        if isInline {
-            solidBar(ground)
+    /// The bar of one of the areas (Today, Calendar, Lists …). On the iPhone with a large title, unless `isInline`: a ground that is always there would cover that title,
+    /// so it is iOS's own edge there, a hard one – what scrolls ends at the bar. Beside the sidebar of the iPad always a small title: it saves height, and a bar that was
+    /// high for one area stays so for the next and covers its beginning.
+    func areaBar(isInline: Bool = false) -> some View { modifier(AreaBar(isInline: isInline)) }
+}
+
+private struct AreaBar: ViewModifier {
+    @WideLayout private var wide
+    let isInline: Bool
+
+    func body(content: Content) -> some View {
+        if wide || isInline {
+            content.navigationBarTitleDisplayMode(.inline).solidBar()
         } else if #available(iOS 26.0, *) {
-            modifier(EdgeWhenScrolled())
+            content.modifier(EdgeWhenScrolled())
         } else {
-            self
+            content
         }
     }
 }

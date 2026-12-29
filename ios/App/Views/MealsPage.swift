@@ -60,7 +60,7 @@ struct MealsPage: View {
         .matReadableWidth()
         .refreshable { problem = await store.loadWeek(week) }
         .navigationTitle(Text("Meals"))
-        .pageBar()
+        .areaBar()
         .toolbar {
             CircleSwitcher(store: store)
             if !wide {

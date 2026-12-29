@@ -81,9 +81,14 @@ final class ScreenshotTests: XCTestCase {
         open(app, "list.shopping", "newItem")
         item(app, "newItem").tap()
         item(app, "newItem").typeText("3 Zitronen\n")
-        XCTAssertTrue(app.staticTexts["3 Zitronen"].waitForExistence(timeout: 5))
+        sleep(1)
         shot(app, "31-shopping-typing-\(look)")
         app.swipeDown()
+        // it has no section of its own: at the end of the list, which makes its rows only when they are reached
+        let lemons = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "3 Zitronen")).firstMatch
+        for _ in 0..<4 where !lemons.exists { app.swipeUp() }
+        XCTAssertTrue(lemons.waitForExistence(timeout: 5))
+        for _ in 0..<4 where !item(app, "newItem").isHittable { app.swipeDown() }
         item(app, "check").tap()
         shot(app, "32-shopping-\(look)")
         back(app)

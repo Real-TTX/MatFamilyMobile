@@ -36,8 +36,7 @@ struct CalendarPage: View {
         }
         .background(Color(.systemGroupedBackground))
         .navigationTitle(Text("Calendar"))
-        .pageBar(isInline: true)
-        .navigationBarTitleDisplayMode(.inline)
+        .areaBar(isInline: true)
         .toolbar {
             CircleSwitcher(store: store)
             if let members = store.circle?.members, members.count > 1 {

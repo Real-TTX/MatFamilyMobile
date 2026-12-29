@@ -315,6 +315,8 @@ struct FormSheet<Fields: View>: View {
                 .solidBar()
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                    // Between the two buttons there is little room with large letters.
+                    ToolbarItem(placement: .principal) { Text(title).font(.headline).lineLimit(1).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader) }
                     ToolbarItem(placement: .confirmationAction) {
                         if isSaving {
                             ProgressView()
@@ -334,7 +336,8 @@ struct FormSheet<Fields: View>: View {
                 }
                 .problem($problem)
         }
-        .interactiveDismissDisabled(isSaving)
+        // what was typed does not go with a careless swipe
+        .interactiveDismissDisabled(isSaving || canSave)
     }
 }
 

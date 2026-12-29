@@ -26,7 +26,7 @@ struct TodayPage: View {
         .background(Color(.systemGroupedBackground))
         .refreshable { await store.refresh() }
         .navigationTitle(Text(verbatim: store.circle?.name ?? ""))
-        .pageBar()
+        .areaBar()
         .toolbar {
             CircleSwitcher(store: store)
             if store.canEdit {

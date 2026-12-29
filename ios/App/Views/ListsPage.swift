@@ -31,7 +31,7 @@ struct ListsPage: View {
         .background(Color(.systemGroupedBackground))
         .refreshable { problem = await store.loadLists() }
         .navigationTitle(Text("Lists"))
-        .pageBar()
+        .areaBar()
         .toolbar {
             CircleSwitcher(store: store)
             if store.canEdit {
@@ -175,7 +175,7 @@ struct ListPage: View {
         .matReadableWidth()
         .animation(.default, value: detail.items.map(\.done))
         .refreshable { problem = await store.loadList(id) }
-        .scrollDismissesKeyboard(.interactively)
+        .scrollDismissesKeyboard(.immediately)
     }
 
     private func row(_ item: ListItem) -> some View {
@@ -210,7 +210,8 @@ struct ListPage: View {
         }
         let shown = Set(known.flatMap(\.items).map(\.id))
         let rest = open.filter { !shown.contains($0.id) }
-        return known + (rest.isEmpty ? [] : [Group_(id: -1, name: nil, items: rest)])
+        // What was typed just now has no aisle yet: under the field, where it is seen.
+        return (rest.isEmpty ? [] : [Group_(id: -1, name: nil, items: rest)]) + known
     }
 
     private func add() {

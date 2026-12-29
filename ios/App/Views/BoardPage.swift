@@ -30,7 +30,7 @@ struct BoardPage: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(.systemGroupedBackground))
         .navigationTitle(Text("Board"))
-        .pageBar()
+        .areaBar()
         .toolbar {
             CircleSwitcher(store: store)
             if store.canEdit {
@@ -223,6 +223,7 @@ struct PostPageView: View {
         }
         .navigationTitle(Text("Post"))
         .navigationBarTitleDisplayMode(.inline)
+        .scrollDismissesKeyboard(.immediately)
         .solidBar()
         .toolbar {
             if store.post(id)?.canDelete == true {

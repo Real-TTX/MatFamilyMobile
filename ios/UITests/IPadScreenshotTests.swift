@@ -35,6 +35,9 @@ final class IPadScreenshotTests: IPadScreenshotCase {
             item(app, "sidebar.\(page.0)").tap()
             expect(item(app, page.1), in: app, "ipad-0\(index + 2)-\(page.0)-\(look)")
             sleep(1)
+            // the bar of a page before must not cover the beginning of this one
+            let bottom = app.navigationBars.allElementsBoundByIndex.map(\.frame.maxY).max() ?? 0
+            XCTAssertGreaterThanOrEqual(item(app, page.1).frame.minY, bottom - 1, "\(page.0) begins under its bar")
             shot(app, "ipad-0\(index + 2)-\(page.0)-\(look)")
         }
         item(app, "sidebar.lists").tap()

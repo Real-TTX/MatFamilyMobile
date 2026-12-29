@@ -61,8 +61,7 @@ struct SettingsView: View {
             }
             .matReadableWidth()
             .navigationTitle(Text("Settings"))
-            .navigationBarTitleDisplayMode(.inline)
-            .solidBar()
+            .areaBar(isInline: true)
             .sheet(isPresented: $isAdding) {
                 SignInView { isAdding = false }
             }

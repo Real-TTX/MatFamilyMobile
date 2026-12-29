@@ -32,8 +32,7 @@ struct FamilyPage: View {
             if let circle = store.circle { page(circle) } else { Placeholder(store: store) { await store.refresh() } }
         }
         .navigationTitle(Text("Family"))
-        .navigationBarTitleDisplayMode(.inline)
-        .solidBar()
+        .areaBar(isInline: true)
         .toolbar {
             if store.circle?.isAdmin == true {
                 ToolbarItem(placement: .primaryAction) { Button("Edit") { sheet = .circle }.accessibilityIdentifier("editCircle") }
@@ -461,6 +460,7 @@ struct FirstCirclePage: View {
                 Button("New circle") { isMaking = true }.modifier(MainButton()).accessibilityIdentifier("newCircle")
                 Button("Accept an invitation") { isJoining = true }.padding(.top, 8)
             }
+            .background(Color(.systemGroupedBackground))
             .toolbar {
                 ToolbarItem(placement: .primaryAction) { Button { showsSettings = true } label: { Label("Settings", systemImage: "gearshape") } }
             }
