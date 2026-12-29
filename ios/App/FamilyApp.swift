@@ -164,9 +164,9 @@ final class AppModel {
     /// A sign-in: a new connection, or the one to that server and account gets the new key.
     func connected(_ pass: SignInPass) {
         let existing = connections.first { connection in
-            connection.account.caseInsensitiveCompare(pass.account) == .orderedSame && connection.serverURL.map { MatServer.same($0, pass.server) } == true
+            connection.host == pass.host && connection.account.caseInsensitiveCompare(pass.account) == .orderedSame && connection.serverURL.map { MatServer.same($0, pass.server) } == true
         }
-        var connection = existing ?? Connection(name: Connection.suggestedName(server: pass.server), server: pass.server, account: pass.account)
+        var connection = existing ?? Connection(name: Connection.suggestedName(server: pass.server, host: pass.host), server: pass.server, host: pass.host, account: pass.account)
         // the key belongs to the address that gave it
         connection.server = pass.server.absoluteString
         connection.accountName = pass.accountName
@@ -184,7 +184,7 @@ final class AppModel {
     func rename(_ id: String, to name: String) {
         guard var connection = connections.first(where: { $0.id == id }), let server = connection.serverURL else { return }
         let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        connection.name = name.isEmpty ? Connection.suggestedName(server: server) : name
+        connection.name = name.isEmpty ? Connection.suggestedName(server: server, host: connection.host) : name
         Connections.put(connection)
         reload()
     }

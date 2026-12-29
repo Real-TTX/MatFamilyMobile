@@ -6,7 +6,7 @@ struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openURL) private var openURL
     @AppStorage(Preferences.remindsKey) private var reminds = true
-    @State private var isAdding = false
+    @State private var adding: Host?
 
     var body: some View {
         Group {
@@ -27,7 +27,9 @@ struct SettingsView: View {
                         }
                         .accessibilityIdentifier("connection")
                     }
-                    Button { isAdding = true } label: { Label("Connect MatFamily", systemImage: "server.rack") }
+                    Button { adding = .cloud } label: { Label("Sign in with MatCloud", systemImage: Host.cloud.symbol) }
+                        .accessibilityIdentifier("addCloud")
+                    Button { adding = .own } label: { Label("Connect your own MatFamily", systemImage: Host.own.symbol) }
                         .accessibilityIdentifier("addServer")
                 } header: {
                     Text("Connections")
@@ -62,8 +64,8 @@ struct SettingsView: View {
             .matReadableWidth()
             .navigationTitle(Text("Settings"))
             .areaBar(isInline: true)
-            .sheet(isPresented: $isAdding) {
-                SignInView { isAdding = false }
+            .sheet(item: $adding) { host in
+                SignInView(host: host) { adding = nil }
             }
         }
     }

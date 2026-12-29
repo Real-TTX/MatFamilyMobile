@@ -19,14 +19,14 @@
 		</dict>
 	</dict>
 	<!-- device: begin -->
-	<key>No advertising, no tracking. Your data is only on your server and on this iPhone.</key>
+	<key>No advertising, no tracking. Your data is only in MatCloud or on your server, and on this iPhone.</key>
 	<dict>
 		<key>NSStringDeviceSpecificRuleType</key>
 		<dict>
 			<key>iphone</key>
-			<string>No advertising, no tracking. Your data is only on your server and on this iPhone.</string>
+			<string>No advertising, no tracking. Your data is only in MatCloud or on your server, and on this iPhone.</string>
 			<key>ipad</key>
-			<string>No advertising, no tracking. Your data is only on your server and on this iPad.</string>
+			<string>No advertising, no tracking. Your data is only in MatCloud or on your server, and on this iPad.</string>
 		</dict>
 	</dict>
 	<key>Reminders on this iPhone</key>

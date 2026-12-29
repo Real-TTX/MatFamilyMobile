@@ -42,6 +42,11 @@ final class ScreenshotTests: XCTestCase {
         let app = launch("none")
         XCTAssertTrue(app.buttons["connectServer"].waitForExistence(timeout: 15))
         shot(app, "01-welcome")
+        app.buttons["connectCloud"].tap()
+        XCTAssertTrue(app.textFields["server"].waitForExistence(timeout: 5))
+        shot(app, "01-cloud")
+        app.buttons["Abbrechen"].firstMatch.tap()
+        XCTAssertTrue(app.textFields["server"].waitForNonExistence(timeout: 5))
         app.buttons["connectServer"].tap()
         let field = app.textFields["server"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))

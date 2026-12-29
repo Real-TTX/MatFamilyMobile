@@ -1,17 +1,23 @@
 import Foundation
 import MatKit
 
-/// Everything the app asks a MatFamily for (docs/APP-API.md of MatFamily).
+/// Everything the app asks a MatFamily for (docs/APP-API.md of MatFamily): the same calls at a MatFamily of its own and in MatCloud, only their address and the sign-in differ.
 struct FamilyClient: Sendable {
-    static let root = "api/apps/v1"
     /// The app as MatFamily knows it.
     static let clientID = "matfamily-ios"
+    /// MatFamily as MatCloud knows it.
+    static let cloudApp = "family"
+    static let userAgent = "MatFamily/\(version) (ios)"
+    private static let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
+
+    static func root(at host: Host) -> String { host == .cloud ? "api/v1/family" : "api/apps/v1" }
 
     let server: URL
+    var host = Host.own
     let secret: String
     var session: URLSession = FamilySession.shared
 
-    private var client: MatClient { MatClient(baseURL: server.appendingPathComponent(Self.root), token: secret, session: session) }
+    private var client: MatClient { MatClient(baseURL: server.appendingPathComponent(Self.root(at: host)), token: secret, session: session) }
 
     static let decoder: JSONDecoder = {
         let decoder = JSONDecoder()
@@ -45,7 +51,10 @@ struct FamilyClient: Sendable {
 
     func photo(_ id: Int64) async throws -> Data { try await data("photos/\(id)") }
 
-    func signOut() async throws { _ = try await data("device/logout", method: "POST") }
+    func signOut() async throws {
+        if host == .cloud { return try await MatCloudClient(server: server, token: secret, userAgent: Self.userAgent, session: session).logout() }
+        _ = try await data("device/logout", method: "POST")
+    }
 
     /// Hears every change somebody makes in a circle of the person, until the connection ends.
     func listen(_ changed: @Sendable () async -> Void) async throws {
@@ -59,18 +68,37 @@ struct FamilyClient: Sendable {
 
     // MARK: - signing in
 
-    /// Begins the sign-in of this device: MatFamily gives a code, the person allows it in the browser.
-    static func signIn(at server: URL, deviceName: String, session: URLSession = FamilySession.shared) async throws -> BrowserSignIn {
-        let client = MatClient(baseURL: server.appendingPathComponent(root), token: nil, session: session)
+    /// Begins the sign-in of this device: the server gives a code, the person allows it in the browser.
+    static func signIn(at server: URL, host: Host, deviceName: String, session: URLSession = FamilySession.shared) async throws -> BrowserSignIn {
+        if host == .cloud { return try await signInAtCloud(server, deviceName: deviceName, session: session) }
+        let client = MatClient(baseURL: server.appendingPathComponent(root(at: .own)), token: nil, session: session)
         let start = try await DeviceSignIn.start(client, app: clientID, deviceName: deviceName)
         return BrowserSignIn(server: server, code: start.userCode, page: start.page) {
             let pass = try await DeviceSignIn.waitForToken(client, start: start)
             // the name people see can change and be there twice, the address they sign in with is theirs
             let me: Me? = try? await FamilyClient(server: server, secret: pass.token, session: session).ask("me")
-            return SignInPass(server: server, account: me?.person.email ?? pass.accountName ?? "", accountName: pass.accountName, secret: pass.token)
+            return SignInPass(server: server, host: .own, account: me?.person.email ?? pass.accountName ?? "", accountName: pass.accountName, secret: pass.token)
+        }
+    }
+
+    private static func signInAtCloud(_ server: URL, deviceName: String, session: URLSession) async throws -> BrowserSignIn {
+        let client = MatCloudClient(server: server, token: nil, userAgent: userAgent, session: session)
+        let start: CloudLinkStart
+        do {
+            start = try await client.startLink(app: cloudApp, deviceName: deviceName, appVersion: version)
+        } catch let error as MatAPIError where error.field == "app" {
+            throw CloudWithoutMatFamily()
+        }
+        return BrowserSignIn(server: server, code: start.code, page: start.page) {
+            let login = try await client.waitForLink(start)
+            let name = login.account.displayName
+            return SignInPass(server: server, host: .cloud, account: login.account.userName, accountName: name.isEmpty ? nil : name, secret: login.token)
         }
     }
 }
+
+/// A MatCloud from before MatFamily.
+struct CloudWithoutMatFamily: Error {}
 
 /// A sign-in that waits for the person in the browser.
 struct BrowserSignIn: Sendable {
@@ -85,6 +113,7 @@ struct BrowserSignIn: Sendable {
 /// What a sign-in gave: whose it is and the key of this device.
 struct SignInPass: Sendable {
     let server: URL
+    let host: Host
     let account: String
     let accountName: String?
     let secret: String

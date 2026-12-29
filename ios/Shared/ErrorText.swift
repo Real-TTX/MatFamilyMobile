@@ -23,6 +23,7 @@ enum ErrorText {
 
     /// While connecting to `server`: its address itself may be wrong. `service` is what should answer there.
     static func connecting(_ error: Error, to server: URL, service: String) -> String? {
+        if error is CloudWithoutMatFamily { return String(localized: "This MatCloud does not know MatFamily yet. It needs an update.") }
         switch MatProblem(error) {
         case .unreachable where MatServer.isInOwnNetwork(server):
             return String(localized: "The server cannot be reached. Check the address, the network and whether MatFamily may use the local network: Settings › Privacy & Security › Local Network.")

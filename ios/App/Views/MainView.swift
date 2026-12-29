@@ -28,7 +28,7 @@ struct RootView: View {
             MainView(store: store)
                 .id(ObjectIdentifier(store))
                 .sheet(item: $model.reconnecting) { connection in
-                    SignInView(address: connection.serverURL) { model.reconnecting = nil }
+                    SignInView(host: connection.host, address: connection.serverURL) { model.reconnecting = nil }
                 }
         } else {
             WelcomeView()

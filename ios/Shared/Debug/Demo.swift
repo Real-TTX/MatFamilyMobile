@@ -9,7 +9,7 @@ enum Demo {
     static func startIfAsked() {
         let environment = ProcessInfo.processInfo.environment
         if let server = environment["MATFAMILY_SERVER"].flatMap({ URL(string: $0) }), let token = environment["MATFAMILY_TOKEN"] {
-            return connect(Connection(id: "live", name: "Test", server: server, account: "admin@example.com", accountName: "Anna"), token)
+            return connect(Connection(id: "live", name: "Test", server: server, host: environment["MATFAMILY_HOST"] == "cloud" ? .cloud : .own, account: "admin@example.com", accountName: "Anna"), token)
         }
         guard let demo = environment["MATFAMILY_DEMO"] else {
             if environment["MATFAMILY_RESET"] != nil { Connections.save([]) }

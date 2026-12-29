@@ -5,6 +5,7 @@ import SwiftUI
 /// also through MatIdentity. The app never sees a password.
 struct SignInView: View {
     @Environment(AppModel.self) private var model
+    let host: Host
     let onDone: () -> Void
 
     /// Why it did not work, and the same server without encryption if that is worth offering.
@@ -21,10 +22,11 @@ struct SignInView: View {
     @State private var problem: Problem?
     @State private var work: Task<Void, Never>?
 
-    /// - Parameter address: the one the connection has (signing in again); nil: an empty field.
-    init(address: URL? = nil, onDone: @escaping () -> Void) {
+    /// - Parameter address: the one the connection has (signing in again); nil: MatCloud's, or an empty field.
+    init(host: Host, address: URL? = nil, onDone: @escaping () -> Void) {
+        self.host = host
         self.onDone = onDone
-        _address = State(initialValue: address.map(MatServer.display) ?? "")
+        _address = State(initialValue: (address ?? (host == .cloud ? Host.cloudAddress : nil)).map(MatServer.display) ?? "")
     }
 
     var body: some View {
@@ -43,7 +45,7 @@ struct SignInView: View {
                 }
             }
             .matReadableWidth()
-            .navigationTitle(Text(verbatim: "MatFamily"))
+            .navigationTitle(Text(verbatim: host.title))
             .navigationBarTitleDisplayMode(.inline)
             .solidBar()
             .toolbar {
@@ -64,7 +66,7 @@ struct SignInView: View {
     private var field: some View {
         Section {
             // another address: what was said about the one before does not count any more
-            TextField("family.example.com", text: Binding(get: { address }, set: { new in
+            TextField(host == .cloud ? "matcloud.info" : "family.example.com", text: Binding(get: { address }, set: { new in
                 if new != address { problem = nil }
                 address = new
             }))
@@ -90,7 +92,7 @@ struct SignInView: View {
             .disabled(isAsking || MatServer.normalize(address) == nil)
             .accessibilityIdentifier("connect")
         } header: {
-            Text("Address of MatFamily")
+            Text(host == .cloud ? "Address of MatCloud" : "Address of MatFamily")
         } footer: {
             Text("You sign in in the browser and allow this iPhone there. The app never sees your password.")
         }
@@ -120,11 +122,11 @@ struct SignInView: View {
         reset()
         isAsking = true
         work?.cancel()
-        work = Task {
+        work = Task { [host] in
             do {
                 let name = MatDevice.label()
                 let (_, signIn) = try await MatServer.reach(typed) { address in
-                    try await FamilyClient.signIn(at: address, deviceName: name)
+                    try await FamilyClient.signIn(at: address, host: host, deviceName: name)
                 }
                 try Task.checkCancellation()
                 show(signIn)
@@ -138,7 +140,7 @@ struct SignInView: View {
                 guard !Task.isCancelled else { return }
                 let server = waiting?.server ?? typed
                 reset()
-                problem = ErrorText.connecting(error, to: server, service: "MatFamily").map {
+                problem = ErrorText.connecting(error, to: server, service: host.title).map {
                     Problem(text: $0, plain: MatProblem(error) == .noEncryption ? MatServer.withoutEncryption(server) : nil)
                 }
             }

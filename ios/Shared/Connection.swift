@@ -2,6 +2,17 @@ import Foundation
 import MatKit
 import os
 
+/// Where a family is kept: a MatFamily of its own, or MatCloud, whose app MatFamily is.
+enum Host: Hashable, Sendable {
+    case own, cloud
+
+    /// The address of MatCloud.
+    static let cloudAddress = URL(string: "https://matcloud.info")!
+
+    /// What answers at the address, for the person.
+    var title: String { self == .cloud ? "MatCloud" : "MatFamily" }
+}
+
 /// A MatFamily the app works with: its address and whose it is. The key of this device is in the keychain, never in this record.
 struct Connection: Codable, Identifiable, Hashable, Sendable {
     let id: String
@@ -10,20 +21,27 @@ struct Connection: Codable, Identifiable, Hashable, Sendable {
     var server: String
     var account: String
     var accountName: String?
+    /// Nil in the connections of before the app knew MatCloud.
+    private var isCloud: Bool?
 
-    init(id: String = UUID().uuidString.lowercased(), name: String, server: URL, account: String, accountName: String? = nil) {
+    var host: Host { isCloud == true ? .cloud : .own }
+
+    init(id: String = UUID().uuidString.lowercased(), name: String, server: URL, host: Host = .own, account: String, accountName: String? = nil) {
         self.id = id
         self.name = name
         self.server = server.absoluteString
         self.account = account
         self.accountName = accountName
+        isCloud = host == .cloud ? true : nil
     }
 
     var serverURL: URL? { URL(string: server) }
     /// The address as it is shown.
     var address: String { serverURL.map(MatServer.display) ?? server }
 
-    static func suggestedName(server: URL) -> String { server.host() ?? MatServer.display(server) }
+    static func suggestedName(server: URL, host: Host) -> String {
+        host == .cloud && MatServer.same(server, Host.cloudAddress) ? host.title : server.host() ?? MatServer.display(server)
+    }
 }
 
 /// The connections (UserDefaults) and their keys (keychain).

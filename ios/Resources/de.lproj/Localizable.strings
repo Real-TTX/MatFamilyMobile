@@ -58,11 +58,15 @@
 "Start" = "Beginn";
 "Tasks" = "Aufgaben";
 "Done" = "Fertig";
-"Connect MatFamily" = "MatFamily verbinden";
+"Sign in with MatCloud" = "Mit MatCloud anmelden";
+"Connect your own MatFamily" = "Eigenes MatFamily verbinden";
+"Address of MatCloud" = "Adresse von MatCloud";
+"matcloud.info" = "matcloud.info";
+"This MatCloud does not know MatFamily yet. It needs an update." = "Dieses MatCloud kennt MatFamily noch nicht. Es braucht ein Update.";
 "Address of MatFamily" = "Adresse von MatFamily";
 "family.example.com" = "family.example.com";
 "That is not a valid address. Example: family.example.com" = "Das ist keine gültige Adresse. Beispiel: family.example.com";
-"No advertising, no tracking. Your data is only on your server and on this iPhone." = "Keine Werbung, kein Tracking. Deine Daten liegen nur auf deinem Server und auf diesem iPhone.";
+"No advertising, no tracking. Your data is only in MatCloud or on your server, and on this iPhone." = "Keine Werbung, kein Tracking. Deine Daten liegen nur in MatCloud oder auf deinem Server und auf diesem iPhone.";
 "Today" = "Heute";
 "Calendar" = "Kalender";
 "Lists" = "Listen";

@@ -2,21 +2,23 @@
 import XCTest
 
 /// Against a real MatFamily with the sample family (MatFamily `tests/e2e/seed.mjs`): `MATFAMILY_SERVER` and `MATFAMILY_TOKEN` (`scripts/test-token.mjs`); left out without them.
+/// `MATFAMILY_HOST=cloud`: the server is a MatCloud, the token the one of a device of the app `family`.
 @MainActor
 final class LiveTests: XCTestCase {
     private var client: FamilyClient!
+    private let host: Host = ProcessInfo.processInfo.environment["MATFAMILY_HOST"] == "cloud" ? .cloud : .own
     private let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
 
     override func setUp() async throws {
         let environment = ProcessInfo.processInfo.environment
         guard let server = environment["MATFAMILY_SERVER"].flatMap({ URL(string: $0) }), let token = environment["MATFAMILY_TOKEN"] else { throw XCTSkip("no server") }
-        client = FamilyClient(server: server, secret: token)
+        client = FamilyClient(server: server, host: host, secret: token)
     }
 
     override func tearDown() async throws { try? FileManager.default.removeItem(at: folder) }
 
     func testEveryAreaOfARealServer() async throws {
-        let store = FamilyStore(connection: Connection(id: "live", name: "Live", server: client.server, account: "admin@example.com"), client: client, folder: folder)
+        let store = FamilyStore(connection: Connection(id: "live", name: "Live", server: client.server, host: host, account: "admin@example.com"), client: client, folder: folder)
         await store.refresh()
         XCTAssertEqual(store.status, .reached)
         for problem in [await store.loadMonth(.today), await store.loadLists(), await store.loadRecipes(), await store.loadWeek(Day.today.firstOfWeek), await store.loadPosts()] { XCTAssertNil(problem) }
@@ -71,7 +73,7 @@ final class LiveTests: XCTestCase {
         try await Task.sleep(for: .seconds(1))
         // the server says it to the others only: another device of the person counts as one
         let me: Me = try await client.ask("me")
-        let other = ProcessInfo.processInfo.environment["MATFAMILY_OTHER_TOKEN"].map { FamilyClient(server: client.server, secret: $0) }
+        let other = ProcessInfo.processInfo.environment["MATFAMILY_OTHER_TOKEN"].map { FamilyClient(server: client.server, host: host, secret: $0) }
         guard let other else { throw XCTSkip("no second device") }
         let lists: [FamilyList] = try await other.ask("circles/\(me.current!)/lists")
         let detail: ListDetail = try await other.ask("circles/\(me.current!)/lists/\(lists[0].id)/items", method: "POST", ["text": "Hallo"])

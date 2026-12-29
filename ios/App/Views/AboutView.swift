@@ -30,7 +30,7 @@ struct AboutView: View {
             }
 
             Section {
-                Text("No advertising, no tracking. Your data is only on your server and on this iPhone.")
+                Text("No advertising, no tracking. Your data is only in MatCloud or on your server, and on this iPhone.")
                 Link("Privacy policy", destination: Self.privacyPolicy)
                     .accessibilityIdentifier("privacyPolicy")
             } header: {

@@ -32,7 +32,7 @@ struct FamilyBoard {
     /// Asks the MatFamily shown in the app.
     static func load() async -> FamilyBoard {
         guard let connection = WidgetAccess.connection, let server = connection.serverURL else { return FamilyBoard() }
-        return await load(connection, client: WidgetAccess.secret(of: connection).map { FamilyClient(server: server, secret: $0, session: session) })
+        return await load(connection, client: WidgetAccess.secret(of: connection).map { FamilyClient(server: server, host: connection.host, secret: $0, session: session) })
     }
 
     static func load(_ connection: Connection, client: FamilyClient?, folder: URL = AppGroup.kept) async -> FamilyBoard {
@@ -110,7 +110,7 @@ struct CheckItemIntent: AppIntent {
     func perform() async throws -> some IntentResult {
         guard let connection = WidgetAccess.connection, let server = connection.serverURL, let secret = WidgetAccess.secret(of: connection),
               let circle = Kept(connection: connection.id).circleID else { return .result() }
-        let client = FamilyClient(server: server, secret: secret, session: FamilyBoard.session)
+        let client = FamilyClient(server: server, host: connection.host, secret: secret, session: FamilyBoard.session)
         _ = try await client.data("circles/\(circle)/items/\(item)/check", method: "POST", ["done": .bool(true)])
         return .result()
     }

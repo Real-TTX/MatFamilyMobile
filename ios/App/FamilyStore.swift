@@ -61,7 +61,7 @@ final class FamilyStore: Identifiable {
 
     init(connection: Connection, client: FamilyClient? = nil, folder: URL = AppGroup.kept) {
         self.connection = connection
-        self.client = client ?? connection.serverURL.flatMap { server in Connections.secret(of: connection.id).map { FamilyClient(server: server, secret: $0) } }
+        self.client = client ?? connection.serverURL.flatMap { server in Connections.secret(of: connection.id).map { FamilyClient(server: server, host: connection.host, secret: $0) } }
         kept = Kept(connection: connection.id, in: folder)
         photos = PhotoStore(folder: kept.folder.appendingPathComponent("photos", isDirectory: true))
         me = kept.value("me")

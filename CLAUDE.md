@@ -13,7 +13,8 @@ Shared code is the Swift package **MatKit** ([github.com/Real-TTX/MatKit](https:
 
 ## The interface
 
-Everything goes over `/api/apps/v1` of MatFamily (there: `docs/APP-API.md`), with the key of the device as a Bearer token.
+Everything goes over `/api/apps/v1` of MatFamily (there: `docs/APP-API.md`), with the key of the device as a Bearer token. In MatCloud (`Host.cloud`) the same calls are at `/api/v1/family`
+and the sign-in is MatCloud's own; `FamilyClient` is the only place that knows the difference. `LiveTests` take both (`MATFAMILY_HOST=cloud`).
 
 - **The app in the store is older or newer than the server.** An unknown word or field breaks nothing (`Role`, `ListKind`, `MealKind` fall back), a missing field is optional.
 - **The server decides who may do what.** `Role.canEdit` and `isAdmin` hide the buttons; the server refuses anyway. A refusal comes with a sentence, which is shown as it is and is no

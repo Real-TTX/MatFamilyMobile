@@ -15,6 +15,8 @@ final class FakeFamily: FakeServer, @unchecked Sendable {
 
     var isOffline = false
     var isSignedOut = false
+    /// False: a MatCloud from before MatFamily.
+    var knowsMatFamily = true
     /// Nil: nobody ever allows the device.
     var pollsUntilAllowed: Int? = 1
 
@@ -54,10 +56,10 @@ final class FakeFamily: FakeServer, @unchecked Sendable {
         lock.withLock {
             guard !isOffline else { return .fail(.notConnectedToInternet) }
             let method = request.httpMethod ?? "GET"
-            let path = String(request.url!.path.trimmingPrefix("/api/apps/v1/"))
+            let path = String(request.url!.path.trimmingPrefix("/api/apps/v1/").trimmingPrefix("/api/v1/family/"))
             log.append("\(method) \(path)")
             let json = (try? JSONSerialization.jsonObject(with: body) as? Object) ?? [:]
-            if let answer = signIn(path) { return answer }
+            if let answer = signIn(path) ?? cloud(path, json) { return answer }
             guard !isSignedOut, request.value(forHTTPHeaderField: "Authorization") == "Bearer " + token else { return .error(401, "The token does not work.") }
             let query = Dictionary(URLComponents(url: request.url!, resolvingAgainstBaseURL: false)?.queryItems?.map { ($0.name, $0.value ?? "") } ?? []) { $1 }
             return method == "GET" ? get(path, query) : change(method, path, json, query)
@@ -73,6 +75,22 @@ final class FakeFamily: FakeServer, @unchecked Sendable {
             guard let pollsUntilAllowed, polls >= pollsUntilAllowed else { return .json(428, ["error": "authorization_pending", "message": "waiting"]) }
             return .json(200, ["token": token, "accountName": "Anna"])
         case "device/logout": return .json(204, [:])
+        default: return nil
+        }
+    }
+
+    /// The sign-in of MatCloud, whose app MatFamily is.
+    private func cloud(_ path: String, _ json: Object) -> FakeReply? {
+        switch path {
+        case "/api/v1/devices/link":
+            guard knowsMatFamily, json["app"] as? String == FamilyClient.cloudApp else { return .error(422, "Diese Anwendung gibt es nicht.", field: "app") }
+            return .json(200, ["code": "KRTM-4821", "verificationUrl": "https://matcloud.info/link?code=KRTM-4821", "pollToken": "poll", "expiresInSeconds": 600, "intervalSeconds": 1])
+        case "/api/v1/devices/link/poll":
+            polls += 1
+            guard let pollsUntilAllowed, polls >= pollsUntilAllowed else { return .json(200, ["state": "Pending"]) }
+            let account: Object = ["userName": "anna@example.com", "displayName": "Anna", "deviceName": "iPhone", "app": "family", "serverVersion": "0.1.300"]
+            return .json(200, ["state": "Approved", "login": ["token": token, "deviceId": 7, "account": account] as Object])
+        case "/api/v1/devices/logout": return .json(204, [:])
         default: return nil
         }
     }

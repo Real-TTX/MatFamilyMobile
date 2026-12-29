@@ -127,7 +127,7 @@ final class StoreTests: XCTestCase {
     }
 
     func testTheDeviceSignsInAndIsForgotten() async throws {
-        let signIn = try await FamilyClient.signIn(at: server.url, deviceName: "iPhone")
+        let signIn = try await FamilyClient.signIn(at: server.url, host: .own, deviceName: "iPhone")
         XCTAssertEqual(signIn.code, "KRTM-4821")
         XCTAssertEqual(signIn.page?.host(), "family.example.com")
         let pass = try await signIn.wait()
@@ -139,6 +139,41 @@ final class StoreTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: store.kept.folder.path))
         store.forget()
         XCTAssertFalse(FileManager.default.fileExists(atPath: store.kept.folder.path))
+    }
+
+    func testTheSameFamilyInMatCloud() async throws {
+        let signIn = try await FamilyClient.signIn(at: server.url, host: .cloud, deviceName: "iPhone")
+        XCTAssertEqual(signIn.page?.host(), "matcloud.info")
+        let pass = try await signIn.wait()
+        XCTAssertEqual([pass.account, pass.accountName, pass.secret], ["anna@example.com", "Anna", server.fake.token])
+
+        let connection = Connection(name: Connection.suggestedName(server: Host.cloudAddress, host: pass.host), server: server.url, host: pass.host, account: pass.account)
+        XCTAssertEqual(connection.name, "MatCloud")
+        let client = FamilyClient(server: server.url, host: connection.host, secret: pass.secret)
+        let store = FamilyStore(connection: connection, client: client, folder: server.folder)
+        await store.refresh()
+        XCTAssertEqual(store.status, .reached)
+        try await client.signOut()
+        XCTAssertEqual(server.fake.requests.last, "POST /api/v1/devices/logout")
+        XCTAssertFalse(server.fake.requests.contains { $0.contains("device/") }, "MatCloud has its own sign-in")
+    }
+
+    func testAMatCloudWithoutMatFamilyIsSaid() async {
+        server.fake.knowsMatFamily = false
+        do {
+            _ = try await FamilyClient.signIn(at: server.url, host: .cloud, deviceName: "iPhone")
+            XCTFail("signed in")
+        } catch {
+            XCTAssertTrue(error is CloudWithoutMatFamily)
+            XCTAssertNotNil(ErrorText.connecting(error, to: server.url, service: "MatCloud"))
+        }
+    }
+
+    func testAConnectionFromBeforeMatCloudIsOneToAnOwnMatFamily() throws {
+        let old = #"{"id":"1","name":"family.example.com","server":"https://family.example.com","account":"anna@example.com"}"#
+        XCTAssertEqual(try JSONDecoder().decode(Connection.self, from: Data(old.utf8)).host, .own)
+        let cloud = Connection(name: "MatCloud", server: Host.cloudAddress, host: .cloud, account: "anna@example.com")
+        XCTAssertEqual(try JSONDecoder().decode(Connection.self, from: JSONEncoder().encode(cloud)).host, .cloud)
     }
 
     func testPhotosAreMadeSmallerAndKept() async throws {

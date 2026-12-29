@@ -15,7 +15,7 @@ The shared Swift package is [MatKit](https://github.com/Real-TTX/MatKit).
 
 ## MatFamily for iOS
 
-The calendar, lists and photos of your family on iOS 17 and later, in German and English. It needs a MatFamily with the interface for apps (`/api/apps/v1`).
+The calendar, lists and photos of your family on iOS 17 and later, in German and English. It needs an account at a MatCloud with MatFamily, or a MatFamily of your own (`/api/apps/v1`).
 
 | | |
 |---|---|
