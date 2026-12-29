@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>%lld servings</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld serving</string>
+			<key>other</key>
+			<string>%lld servings</string>
+		</dict>
+	</dict>
+	<!-- device: begin -->
+	<key>No advertising, no tracking. Your data is only on your server and on this iPhone.</key>
+	<dict>
+		<key>NSStringDeviceSpecificRuleType</key>
+		<dict>
+			<key>iphone</key>
+			<string>No advertising, no tracking. Your data is only on your server and on this iPhone.</string>
+			<key>ipad</key>
+			<string>No advertising, no tracking. Your data is only on your server and on this iPad.</string>
+		</dict>
+	</dict>
+	<key>Reminders on this iPhone</key>
+	<dict>
+		<key>NSStringDeviceSpecificRuleType</key>
+		<dict>
+			<key>iphone</key>
+			<string>Reminders on this iPhone</string>
+			<key>ipad</key>
+			<string>Reminders on this iPad</string>
+		</dict>
+	</dict>
+	<key>Sign in in the browser, check that it shows this code and allow the iPhone. The app goes on by itself.</key>
+	<dict>
+		<key>NSStringDeviceSpecificRuleType</key>
+		<dict>
+			<key>iphone</key>
+			<string>Sign in in the browser, check that it shows this code and allow the iPhone. The app goes on by itself.</string>
+			<key>ipad</key>
+			<string>Sign in in the browser, check that it shows this code and allow the iPad. The app goes on by itself.</string>
+		</dict>
+	</dict>
+	<key>The server no longer accepts this iPhone. Connect it again.</key>
+	<dict>
+		<key>NSStringDeviceSpecificRuleType</key>
+		<dict>
+			<key>iphone</key>
+			<string>The server no longer accepts this iPhone. Connect it again.</string>
+			<key>ipad</key>
+			<string>The server no longer accepts this iPad. Connect it again.</string>
+		</dict>
+	</dict>
+	<key>You sign in in the browser and allow this iPhone there. The app never sees your password.</key>
+	<dict>
+		<key>NSStringDeviceSpecificRuleType</key>
+		<dict>
+			<key>iphone</key>
+			<string>You sign in in the browser and allow this iPhone there. The app never sees your password.</string>
+			<key>ipad</key>
+			<string>You sign in in the browser and allow this iPad there. The app never sees your password.</string>
+		</dict>
+	</dict>
+	<!-- device: end -->
+</dict>
+</plist>
