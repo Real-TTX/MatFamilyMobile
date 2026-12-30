@@ -63,6 +63,7 @@ struct SignInView: View {
         .onDisappear { work?.cancel() }
     }
 
+    @ViewBuilder
     private var field: some View {
         Section {
             // another address: what was said about the one before does not count any more
@@ -82,18 +83,12 @@ struct SignInView: View {
                     .font(.footnote)
                     .foregroundStyle(MatTheme.errorText)
             }
-            Button(action: connect) {
-                HStack {
-                    Text("Connect")
-                    Spacer()
-                    if isAsking { ProgressView() }
-                }
-            }
-            .disabled(isAsking || MatServer.normalize(address) == nil)
-            .accessibilityIdentifier("connect")
         } header: {
             Text(host == .cloud ? "Address of MatCloud" : "Address of MatFamily")
-        } footer: {
+        }
+        .listSectionSpacing(.compact)
+
+        MatSignInButton(String(localized: "Connect"), tint: FamilyTheme.fill, isBusy: isAsking, isReady: MatServer.normalize(address) != nil, action: connect) {
             Text("You sign in in the browser and allow this iPhone there. The app never sees your password.")
         }
     }
